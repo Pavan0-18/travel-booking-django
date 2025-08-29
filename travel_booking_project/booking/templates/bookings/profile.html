@@ -1,0 +1,38 @@
+{% extends 'booking/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3>Update Profile</h3>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <h5>User Information</h5>
+                    {{ user_form|crispy }}
+                    <hr>
+                    <h5>Profile Information</h5>
+                    {{ profile_form|crispy }}
+                    <button type="submit" class="btn btn-primary">Update Profile</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Account Summary</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Username:</strong> {{ user.username }}</p>
+                <p><strong>Email:</strong> {{ user.email }}</p>
+                <p><strong>Member since:</strong> {{ user.date_joined|date:"M d, Y" }}</p>
+                <p><strong>Total Bookings:</strong> {{ user.bookings.count }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

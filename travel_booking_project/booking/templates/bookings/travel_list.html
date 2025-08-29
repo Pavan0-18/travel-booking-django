@@ -1,0 +1,118 @@
+{% extends 'booking/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<h2>Browse Travel Options</h2>
+
+<!-- Search Form -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                {{ form.travel_type.label_tag }}
+                {{ form.travel_type }}
+            </div>
+            <div class="col-md-3">
+                {{ form.source.label_tag }}
+                {{ form.source }}
+            </div>
+            <div class="col-md-3">
+                {{ form.destination.label_tag }}
+                {{ form.destination }}
+            </div>
+            <div class="col-md-3">
+                {{ form.departure_date.label_tag }}
+                {{ form.departure_date }}
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">Search</button>
+                <a href="{% url 'travel_list' %}" class="btn btn-secondary">Clear</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Travel Options -->
+<div class="row">
+    {% for option in page_obj %}
+    <div class="col-12 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-2">
+                        <div class="text-center">
+                            <i class="fas fa-{% if option.travel_type == 'flight' %}plane{% elif option.travel_type == 'train' %}train{% else %}bus{% endif %} fa-2x text-primary"></i>
+                            <p class="mb-0 small">{{ option.get_travel_type_display }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>{{ option.source }} → {{ option.destination }}</h5>
+                        <p class="mb-1">
+                            <i class="fas fa-calendar"></i> {{ option.departure_date|date:"M d, Y" }}
+                        </p>
+                        <p class="mb-1">
+                            <i class="fas fa-clock"></i> {{ option.departure_time }} - {{ option.arrival_time }}
+                        </p>
+                        <p class="mb-0">
+                            <i class="fas fa-chair"></i> {{ option.available_seats }} seats available
+                        </p>
+                    </div>
+                    <div class="col-md-2 text-center">
+                        <h4 class="text-primary">${{ option.price }}</h4>
+                    </div>
+                    <div class="col-md-2 text-center">
+                        {% if user.is_authenticated %}
+                            {% if option.available_seats > 0 %}
+                                <a href="{% url 'book_travel' option.id %}" class="btn btn-primary">Book Now</a>
+                            {% else %}
+                                <button class="btn btn-secondary" disabled>Sold Out</button>
+                            {% endif %}
+                        {% else %}
+                            <a href="{% url 'login' %}" class="btn btn-outline-primary">Login to Book</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info text-center">
+            <h4>No travel options found</h4>
+            <p>Try adjusting your search criteria.</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+<nav aria-label="Travel options pagination">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Previous</a>
+            </li>
+        {% endif %}
+        
+        {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+                <li class="page-item active">
+                    <span class="page-link">{{ num }}</span>
+                </li>
+            {% else %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+                </li>
+            {% endif %}
+        {% endfor %}
+        
+        {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Next</a>
+            </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

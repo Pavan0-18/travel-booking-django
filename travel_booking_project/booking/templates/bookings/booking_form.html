@@ -1,0 +1,57 @@
+{% extends 'booking/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3>Book Your Travel</h3>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    <button type="submit" class="btn btn-primary btn-lg">Confirm Booking</button>
+                    <a href="{% url 'travel_list' %}" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Trip Summary</h5>
+            </div>
+            <div class="card-body">
+                <h6>{{ travel_option.source }} → {{ travel_option.destination }}</h6>
+                <hr>
+                <p><strong>Type:</strong> {{ travel_option.get_travel_type_display }}</p>
+                <p><strong>Date:</strong> {{ travel_option.departure_date|date:"M d, Y" }}</p>
+                <p><strong>Departure:</strong> {{ travel_option.departure_time }}</p>
+                <p><strong>Arrival:</strong> {{ travel_option.arrival_time }}</p>
+                <p><strong>Price per seat:</strong> ${{ travel_option.price }}</p>
+                <p><strong>Available seats:</strong> {{ travel_option.available_seats }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const seatsInput = document.querySelector('#id_number_of_seats');
+    const priceDisplay = document.querySelector('#price-display');
+    const pricePerSeat = {{ travel_option.price }};
+    
+    if (seatsInput) {
+        seatsInput.addEventListener('input', function() {
+            const seats = parseInt(this.value) || 0;
+            const total = seats * pricePerSeat;
+            if (priceDisplay) {
+                priceDisplay.textContent = `Total: $${total.toFixed(2)}`;
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
